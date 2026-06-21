@@ -26,6 +26,28 @@ const CERTIFICATE_ITEMS = [
     image: 'https://res.cloudinary.com/drj44l5df/image/upload/q_auto/f_auto/v1776540391/Screenshot_2026-04-19_005538_brdyyp.png',
     link: 'https://res.cloudinary.com/drj44l5df/image/upload/q_auto/f_auto/v1776540391/Screenshot_2026-04-19_005538_brdyyp.png',
   },
+  {
+    id: 'vishwa-nova-hackathon',
+    title: 'VishwaNova AI Hackathon',
+    issuer: 'MIT World Peace University',
+    year: '2026',
+    color: '#7cffa6',
+    icon: 'AI',
+    rotation: '0deg',
+    image: 'https://res.cloudinary.com/drj44l5df/image/upload/v1782037592/20340b42-cb8a-4c11-bea9-34d27c97f9ad_cohhsm.jpg',
+    link: 'https://res.cloudinary.com/drj44l5df/image/upload/v1782037592/20340b42-cb8a-4c11-bea9-34d27c97f9ad_cohhsm.jpg',
+  },
+  {
+    id: 'tic-tech-toe-26',
+    title: 'Tic Tech Toe \'26',
+    issuer: 'IEEE SB DAIICT',
+    year: '2026',
+    color: '#3498db',
+    icon: 'Tech',
+    rotation: '0deg',
+    image: 'https://res.cloudinary.com/drj44l5df/image/upload/v1782037613/d7b45def-ad4f-4eaf-a0fc-2e8daf66ee66_ngezs7.jpg',
+    link: 'https://res.cloudinary.com/drj44l5df/image/upload/v1782037613/d7b45def-ad4f-4eaf-a0fc-2e8daf66ee66_ngezs7.jpg',
+  },
 ];
 
 function CertCard({ cert, i, inView }) {
@@ -55,7 +77,6 @@ function CertCard({ cert, i, inView }) {
             src={cert.image}
             alt={cert.title}
             className="cert-img"
-            style={cert.rotation ? { transform: `translate(-50%, -50%) rotate(${cert.rotation})` } : {}}
           />
         </a>
       )}
@@ -195,15 +216,13 @@ const CERT_STYLES = `
   }
 
   .cert-card .cert-img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 240px;
-    height: 420px;
-    object-fit: cover;
-    transform: translate(-50%, -50%) rotate(-90deg);
-    transition: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
     display: block;
+    padding: 10px;
+    box-sizing: border-box;
   }
 
   .res-grid-certs { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
