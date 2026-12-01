@@ -6,7 +6,6 @@ import Projects from '../components/sections/Projects';
 import FigmaDesigns from '../components/sections/FigmaDesigns';
 import { Certificates } from '../components/sections/OtherSections';
 import Education from '../components/sections/Education';
-import CodeAndCommunity from '../components/sections/CodeAndCommunity';
 import { Contact } from '../components/sections/ContactFooter';
 import ScrollFadeIn from '../components/ScrollFadeIn';
 
@@ -38,10 +37,6 @@ export default function HomePage() {
 
       <ScrollFadeIn as="div" delay="0s">
         <Education />
-      </ScrollFadeIn>
-
-      <ScrollFadeIn as="div" delay="0s">
-        <CodeAndCommunity />
       </ScrollFadeIn>
 
       <ScrollFadeIn as="div" delay="0s">

@@ -15,33 +15,40 @@ import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
+  const [introDone, setIntroDone] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
 
   return (
     <>
-      {!introComplete && <IntroScreen onComplete={() => setIntroComplete(true)} />}
-      <ScrollToSection />
-      <InteractiveEffects />
-      <GlobalBubbles />
-      <GlobalGrid />
-      <Navbar theme={theme} toggleTheme={toggleTheme} />
-      <main>
-        <Routes>
-          {/* All section routes render the SAME full page */}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<HomePage />} />
-          <Route path="/skills" element={<HomePage />} />
-          <Route path="/projects" element={<HomePage />} />
-          <Route path="/certificates" element={<HomePage />} />
-          <Route path="/education" element={<HomePage />} />
-          <Route path="/community" element={<HomePage />} />
-          <Route path="/contact" element={<HomePage />} />
-          {/* 404 for truly unknown routes */}  
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-      <Footer />
-      <Chatbot />
+      {!introComplete && (
+        <IntroScreen
+          onFinish={() => setIntroDone(true)}
+          onComplete={() => setIntroComplete(true)}
+        />
+      )}
+      <div id="home" className={introDone ? 'done' : ''}>
+        <ScrollToSection />
+        <InteractiveEffects />
+        {introDone && <GlobalBubbles />}
+        <GlobalGrid />
+        <Navbar theme={theme} toggleTheme={toggleTheme} />
+        <main>
+          <Routes>
+            {/* All section routes render the SAME full page */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<HomePage />} />
+            <Route path="/skills" element={<HomePage />} />
+            <Route path="/projects" element={<HomePage />} />
+            <Route path="/certificates" element={<HomePage />} />
+            <Route path="/education" element={<HomePage />} />
+            <Route path="/contact" element={<HomePage />} />
+            {/* 404 for truly unknown routes */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+        <Footer />
+        <Chatbot />
+      </div>
     </>
   );
 }

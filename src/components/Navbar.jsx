@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PERSONAL } from '../data/portfolioData';
+import CodingActivityModal from './CodingActivityModal';
 import s from './Navbar.module.css';
 
 const NAV = [
@@ -11,7 +12,6 @@ const NAV = [
   { l:'Projects',     to:'/projects' },
   { l:'Certificates', to:'/certificates' },
   { l:'Education',    to:'/education' },
-  { l:'Community',    to:'/community' },
   { l:'Contact',      to:'/contact' },
 ];
 
@@ -28,10 +28,19 @@ const MoonIcon = () => (
     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
   </svg>
 );
+const ActivityIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="3" width="18" height="18" rx="2"/>
+    <line x1="8" y1="16" x2="8" y2="11"/>
+    <line x1="12" y1="16" x2="12" y2="8"/>
+    <line x1="16" y1="16" x2="16" y2="13"/>
+  </svg>
+);
 
 export default function Navbar({ theme, toggleTheme }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
   const location = useLocation();
 
   // Close drawer on route change
@@ -75,6 +84,14 @@ export default function Navbar({ theme, toggleTheme }) {
           </ul>
 
           <div className={s.right}>
+            <button
+              className={s.themeBtn}
+              onClick={() => setActivityOpen(true)}
+              aria-label="Coding activity"
+              title="Coding activity (GitHub & LeetCode)"
+            >
+              <ActivityIcon />
+            </button>
             <button className={s.themeBtn} onClick={toggleTheme} aria-label="Toggle theme">
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>
@@ -118,6 +135,7 @@ export default function Navbar({ theme, toggleTheme }) {
           </>
         )}
       </AnimatePresence>
+      <CodingActivityModal isOpen={activityOpen} onClose={() => setActivityOpen(false)} />
     </>
   );
 }
