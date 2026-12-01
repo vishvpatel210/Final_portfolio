@@ -32,6 +32,7 @@ function matchesCategory(project, category) {
     return (
       tagsLower.includes('node.js') ||
       tagsLower.includes('express') ||
+      tagsLower.includes('express.js') ||
       tagsLower.includes('mongodb') ||
       tagsLower.includes('backend')
     );
@@ -40,7 +41,8 @@ function matchesCategory(project, category) {
     return (
       tagsLower.includes('full-stack') ||
       tagsLower.includes('full stack') ||
-      (tagsLower.includes('react') && (tagsLower.includes('node.js') || tagsLower.includes('express')))
+      ((tagsLower.includes('react') || tagsLower.includes('next.js')) &&
+        (tagsLower.includes('node.js') || tagsLower.includes('express') || tagsLower.includes('express.js')))
     );
   }
   return project.tags.includes(category);
@@ -155,7 +157,13 @@ function ProjectShowcaseModal({ project, projects, onSelect, onClose, prefersRed
                 transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
               >
                 <div className="ps-media" style={{ background: project.gradient }}>
-                  <img src={project.image} alt={project.name} className="ps-img" />
+                  {project.image ? (
+                    <img src={project.image} alt={project.name} className="ps-img" />
+                  ) : (
+                    <div className="proj-fallback-visual">
+                      <span>{project.name}</span>
+                    </div>
+                  )}
                   {project.featured && <span className="ps-feat">✦ Featured Project</span>}
                 </div>
 
@@ -279,13 +287,19 @@ function FeaturedProjectPanel({ project, index, total, isActive, onInspect, pref
         >
           <div className="hs-glow" />
           <div className="hs-frame" style={{ background: project.gradient }}>
-            <img
-              src={project.image}
-              alt={project.name}
-              className="hs-img"
-              loading={index === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-            />
+            {project.image ? (
+              <img
+                src={project.image}
+                alt={project.name}
+                className="hs-img"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            ) : (
+              <div className="proj-fallback-visual">
+                <span>{project.name}</span>
+              </div>
+            )}
             <span className="hs-badge">✦ Featured</span>
           </div>
         </motion.div>
@@ -424,13 +438,19 @@ function ProjectBentoCard({ project, index, onInspect, prefersReducedMotion, isF
       className={`mp-card ${isFeaturedCard ? 'mp-card-featured' : ''}`}
     >
       <div className="mp-preview" style={{ background: project.gradient }} onClick={() => onInspect(project)}>
-        <img
-          src={project.image}
-          alt={project.name}
-          className="mp-img"
-          loading={isFeaturedCard && index === 0 ? 'eager' : 'lazy'}
-          decoding="async"
-        />
+        {project.image ? (
+          <img
+            src={project.image}
+            alt={project.name}
+            className="mp-img"
+            loading={isFeaturedCard && index === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        ) : (
+          <div className="proj-fallback-visual">
+            <span>{project.name}</span>
+          </div>
+        )}
         {project.featured && <span className="mp-badge">✦ Featured</span>}
       </div>
 
@@ -942,6 +962,20 @@ export default function Projects() {
           object-position: top center;
           display: block;
           transition: transform 0.45s ease;
+        }
+        .proj-fallback-visual {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 24px;
+          text-align: center;
+          font-family: var(--font-display);
+          font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+          font-weight: 800;
+          color: #ffffff;
+          text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
         }
         .hs-visual:hover .hs-img {
           transform: scale(1.03);

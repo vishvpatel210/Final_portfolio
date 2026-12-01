@@ -95,8 +95,14 @@ export default function InteractiveEffects() {
         el.addEventListener('mouseenter', handleMouseEnter);
         el.addEventListener('mouseleave', handleMouseLeave);
         
-        // Option 3: Magnetic Pull
-        if (el.tagName === 'BUTTON' || el.tagName === 'A' || el.classList.contains('btn')) {
+        // Option 3: Magnetic Pull (only for small UI buttons/links, never large image/card links)
+        if (
+          (el.tagName === 'BUTTON' || el.tagName === 'A' || el.classList.contains('btn')) &&
+          !el.hasAttribute('data-no-magnetic') &&
+          !el.closest('[data-no-magnetic]') &&
+          el.offsetWidth <= 180 &&
+          el.offsetHeight <= 80
+        ) {
           el.addEventListener('mousemove', (e) => {
             const rect = el.getBoundingClientRect();
             const x = e.clientX - rect.left - rect.width / 2;

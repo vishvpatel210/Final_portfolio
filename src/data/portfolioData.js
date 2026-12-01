@@ -7,6 +7,9 @@ import thorneImg from '../assets/Thorne.png';
 import lenskartImg from '../assets/Lenskart.png';
 import jetblueImg from '../assets/Jetblue.png';
 import campusImg from '../assets/campus.png';
+import freelanceflowImg from '../assets/freelanceflow.png';
+import aragroImg from '../assets/aragro.jpg';
+import payflowImg from '../assets/payflow.jpg';
 
 export const PERSONAL = {
   name: 'Vishv Patel',
@@ -64,6 +67,24 @@ export const SKILLS = [
 ];
 
 export const PROJECTS = [
+  { id:11, name:'PayFlow — Payroll Management System', featured:true,
+    desc:'Full-stack payroll management dashboard with employee directory, automated payroll processing, tax & deductions tracking, and financial analytics.',
+    gradient:'linear-gradient(135deg,#4f46e5,#6366f1,#2dd4bf)',
+    image: payflowImg,
+    tags:['React','Node.js','Express','MongoDB','Full-Stack'],
+    links:{ demo:'https://payflow-vishvpatel.vercel.app/', github:'https://github.com/vishvpatel210/payflow', yt:'' } },
+  { id:9, name:'FreelanceFlow — Full Stack Platform', featured:true,
+    desc:'A full-stack freelance workflow and project management platform built with Next.js, Express.js, and MongoDB.',
+    gradient:'linear-gradient(135deg,#0d9488,#0891b2,#6366f1)',
+    image: freelanceflowImg,
+    tags:['Next.js','Express.js','MongoDB','Full-Stack'],
+    links:{ demo:'https://freelance-flow-puce.vercel.app/', github:'https://github.com/vishvpatel210/freelance-flow', yt:'' } },
+  { id:10, name:'A.R. Agro Spices — B2B Export Website', featured:true,
+    desc:'Production B2B spice export website for A.R. Agro Spices featuring product catalogue, certifications, gallery, and export quote requests.',
+    gradient:'linear-gradient(135deg,#166534,#15803d,#0d9488)',
+    image: aragroImg,
+    tags:['React','Frontend','Responsive'],
+    links:{ demo:'https://aragrospices.vercel.app/', github:'https://github.com/vishvpatel210/AR-AGRO', yt:'' } },
   { id:8, name:'Pincode Search — Full Stack Search Tool', featured:true,
     desc:'A full-stack application for searching area details by pincode efficiently with real-time UI updates.',
     gradient:'linear-gradient(135deg,#f43f5e,#ec4899,#d946ef)',

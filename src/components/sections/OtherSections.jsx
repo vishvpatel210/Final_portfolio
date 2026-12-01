@@ -1,6 +1,8 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import { FiExternalLink, FiMaximize2, FiX, FiAward } from 'react-icons/fi';
 import { CERTS, STATS, TIMELINE } from '../../data/portfolioData';
 import { useCountUp } from '../../hooks/useCountUp';
 
@@ -12,8 +14,8 @@ const CERTIFICATE_ITEMS = [
     year: '2026',
     color: '#7cffa6',
     icon: 'Award',
-    image: 'https://res.cloudinary.com/drj44l5df/image/upload/v1774779942/su_hackathon_nqifsm.jpg',
-    link: 'https://res.cloudinary.com/drj44l5df/image/upload/v1774779942/su_hackathon_nqifsm.jpg',
+    image: 'https://res.cloudinary.com/drj44l5df/image/upload/a_270/v1774779942/su_hackathon_nqifsm.jpg',
+    link: 'https://res.cloudinary.com/drj44l5df/image/upload/a_270/v1774779942/su_hackathon_nqifsm.jpg',
   },
   {
     id: 'new-certificate',
@@ -50,172 +52,226 @@ const CERTIFICATE_ITEMS = [
   },
 ];
 
-function CertCard({ cert, i, inView }) {
+function CertLightbox({ cert, onClose, prefersReducedMotion }) {
+  useEffect(() => {
+    if (!cert) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [cert, onClose]);
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {cert && (
+        <motion.div
+          className="cert-lb-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-label={cert.title}
+        >
+          <motion.div
+            className="cert-lb-modal"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="cert-lb-head">
+              <div>
+                <span className="cert-lb-issuer">{cert.issuer} · {cert.year}</span>
+                <h3 className="cert-lb-title">{cert.title}</h3>
+              </div>
+              <button type="button" className="cert-lb-close" onClick={onClose} aria-label="Close certificate preview">
+                <FiX size={18} />
+              </button>
+            </div>
+            <div className="cert-lb-img-wrap">
+              <img src={cert.image} alt={cert.title} className="cert-lb-img" />
+            </div>
+            {cert.link && (
+              <div className="cert-lb-foot">
+                <a
+                  href={cert.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cert-lb-ext"
+                  data-no-magnetic="true"
+                >
+                  <FiExternalLink size={14} /> Open Full Resolution
+                </a>
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+}
+
+function CertCard({ cert, i, inView, onPreview, prefersReducedMotion }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: i * 0.08 }}
+    <motion.article
+      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 26, scale: 0.97 }}
+      animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.5, delay: prefersReducedMotion ? 0 : i * 0.08, ease: [0.22, 1, 0.36, 1] }}
       className="cert-card"
+      data-no-magnetic="true"
     >
-      <div style={{ height: '4px', background: cert.color, opacity: 0.9 }} />
+      <div className="cert-accent-strip" style={{ background: cert.color }} />
+
       {cert.image && (
-        <a
-          href={cert.link || cert.image}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ 
-            display: 'block', 
-            width: '100%',
-            height: '240px', 
-            background: '#09111f', 
-            overflow: 'hidden', 
-            position: 'relative' 
+        <div
+          className="cert-media"
+          onClick={() => onPreview(cert)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onPreview(cert);
+            }
           }}
+          aria-label={`Preview ${cert.title}`}
         >
           <img
             src={cert.image}
             alt={cert.title}
             className="cert-img"
+            loading="lazy"
+            decoding="async"
           />
-        </a>
+          <div className="cert-media-overlay">
+            <span className="cert-preview-pill">
+              <FiMaximize2 size={12} /> Preview
+            </span>
+          </div>
+        </div>
       )}
-      <div style={{ padding: '22px 20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14, gap: 10 }}>
-          <span style={{ fontSize: cert.icon?.length > 2 ? '.72rem' : '1.8rem', fontFamily: 'var(--font-mono)', color: cert.color, letterSpacing: '.08em', textTransform: 'uppercase' }}>
-            {cert.icon}
+
+      <div className="cert-body">
+        <div className="cert-meta-row">
+          <span className="cert-issuer-tag" style={{ color: cert.color }}>
+            <FiAward size={13} /> {cert.issuer}
           </span>
           <span
+            className="cert-year-pill"
             style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '.68rem',
               color: cert.color,
               background: `${cert.color}18`,
-              padding: '3px 10px',
-              borderRadius: '999px',
-              border: `1px solid ${cert.color}33`,
+              border: `1px solid ${cert.color}38`,
             }}
           >
             {cert.year}
           </span>
         </div>
-        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '.97rem', fontWeight: 700, color: 'var(--text-accent)', lineHeight: 1.35, marginBottom: 8 }}>
-          {cert.title}
-        </h3>
-        <p style={{ fontFamily: 'var(--font-mono)', fontSize: '.75rem', color: cert.color, marginBottom: 18, letterSpacing: '.02em' }}>
-          {cert.issuer}
-        </p>
-        {cert.link ? (
-          <a
-            href={cert.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              fontFamily: 'var(--font-mono)',
-              fontSize: '.73rem',
-              color: cert.color,
-              background: 'transparent',
-              border: `1px solid ${cert.color}44`,
-              borderRadius: 'var(--r-sm)',
-              padding: '8px 14px',
-              cursor: 'pointer',
-              textDecoration: 'none',
-            }}
-          >
-            Open Certificate
-          </a>
-        ) : (
+
+        <h3 className="cert-title">{cert.title}</h3>
+
+        <div className="cert-actions">
           <button
             type="button"
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '.73rem',
-              color: cert.color,
-              background: 'transparent',
-              border: `1px solid ${cert.color}44`,
-              borderRadius: 'var(--r-sm)',
-              padding: '6px 14px',
-              cursor: 'pointer',
-              transition: 'all .2s',
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.background = `${cert.color}18`;
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.background = 'transparent';
-            }}
+            className="cert-btn cert-btn-preview"
+            onClick={() => onPreview(cert)}
+            data-no-magnetic="true"
           >
-            Certificate
+            <FiMaximize2 size={13} /> Preview
           </button>
-        )}
+          {cert.link && (
+            <a
+              href={cert.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cert-btn cert-btn-link"
+              data-no-magnetic="true"
+            >
+              <FiExternalLink size={13} /> Open Certificate
+            </a>
+          )}
+        </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }
 
-
 const CERT_STYLES = `
+  .cert-section {
+    padding: clamp(64px, 8vw, 104px) var(--px);
+    background: var(--bg-primary);
+    overflow-x: hidden;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
   .cert-card {
-    background: #1a202c;
-    border-radius: var(--r-lg);
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 18px;
     overflow: hidden;
-    border: 1px solid var(--border-solid);
+    border: 1px solid rgba(111, 231, 210, 0.14);
     position: relative;
-    cursor: default;
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                box-shadow 0.4s ease, 
-                border-color 0.4s ease;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.32s ease,
+                border-color 0.32s ease;
   }
 
   .cert-card:hover {
-    transform: translateY(-8px);
-    border-color: rgba(124, 255, 166, 0.4);
-    box-shadow: 
-      0 12px 32px rgba(0, 0, 0, 0.4),
-      0 0 20px rgba(124, 255, 166, 0.1);
+    transform: translateY(-5px);
+    border-color: rgba(111, 231, 210, 0.4);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), 0 0 22px rgba(111, 231, 210, 0.08);
   }
 
-  /* ── Shimmer sweep pseudo-element ── */
-  .cert-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 60%; height: 100%;
-    background: linear-gradient(
-      110deg,
-      transparent,
-      rgba(255, 255, 255, 0.04),
-      transparent
-    );
-    transform: skewX(-20deg);
-    transition: left 0.6s ease;
-    z-index: 5;
-    pointer-events: none;
-  }
-  .cert-card:hover::before {
-    left: 140%;
+  [data-theme="light"] .cert-card {
+    background: #ffffff;
+    border-color: rgba(13, 148, 136, 0.18);
+    box-shadow: 0 8px 24px rgba(10, 15, 30, 0.05);
   }
 
-  /* ── Animated Top Accent Bar ── */
-  .cert-card::after {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
+  [data-theme="light"] .cert-card:hover {
+    border-color: rgba(13, 148, 136, 0.45);
+    box-shadow: 0 14px 32px rgba(13, 148, 136, 0.12);
+  }
+
+  .cert-accent-strip {
     height: 3px;
-    background: linear-gradient(90deg, #7cffa6, #00d9a6, transparent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    z-index: 10;
-  }
-  .cert-card:hover::after {
-    transform: scaleX(1);
+    width: 100%;
+    opacity: 0.9;
   }
 
-  .cert-card .cert-img {
+  .cert-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #08101c;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  [data-theme="light"] .cert-media {
+    background: #f1f5f9;
+  }
+
+  .cert-img {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -223,42 +279,300 @@ const CERT_STYLES = `
     display: block;
     padding: 10px;
     box-sizing: border-box;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .res-grid-certs { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-  @media (max-width: 640px) {
-    .res-grid-certs { grid-template-columns: 1fr; }
-    .timeline-dot-col { display: none !important; }
+  .cert-card:hover .cert-img {
+    transform: scale(1.03);
+  }
+
+  .cert-media-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(5, 15, 13, 0.72), transparent 55%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 12px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .cert-media:hover .cert-media-overlay {
+    opacity: 1;
+  }
+
+  .cert-preview-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(5, 15, 13, 0.85);
+    border: 1px solid rgba(111, 231, 210, 0.45);
+    color: #6fe7d2;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .cert-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .cert-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .cert-issuer-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+  }
+
+  .cert-year-pill {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .cert-title {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.35;
+    margin: 0 0 16px;
+    flex: 1;
+  }
+
+  .cert-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cert-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+  }
+
+  .cert-btn-preview {
+    background: rgba(111, 231, 210, 0.12);
+    border: 1px solid rgba(111, 231, 210, 0.32);
+    color: var(--primary, #6fe7d2);
+  }
+
+  .cert-btn-link {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-solid);
+    color: var(--text-primary);
+  }
+
+  [data-theme="light"] .cert-btn-preview {
+    background: rgba(13, 148, 136, 0.1);
+    border-color: rgba(13, 148, 136, 0.35);
+    color: #0d9488;
+  }
+
+  [data-theme="light"] .cert-btn-link {
+    background: rgba(10, 15, 30, 0.04);
+  }
+
+  /* ── Lightbox Modal ── */
+  .cert-lb-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(3, 8, 7, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .cert-lb-modal {
+    width: min(820px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #0a1210;
+    border: 1px solid rgba(111, 231, 210, 0.28);
+    border-radius: 16px;
+    padding: clamp(16px, 3vw, 24px);
+    color: var(--text-primary);
+  }
+
+  [data-theme="light"] .cert-lb-modal {
+    background: #ffffff;
+    border-color: rgba(13, 148, 136, 0.25);
+  }
+
+  .cert-lb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .cert-lb-issuer {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--primary, #6fe7d2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .cert-lb-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+    font-weight: 800;
+    margin: 4px 0 0;
+  }
+
+  .cert-lb-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-solid);
+    color: var(--text-primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .cert-lb-img-wrap {
+    background: #08101c;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .cert-lb-img {
+    width: 100%;
+    max-height: 65vh;
+    object-fit: contain;
+    display: block;
+  }
+
+  .cert-lb-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+
+  .cert-lb-ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 9px;
+    background: #00d9a6;
+    color: #051612;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media (max-width: 767px) {
+    .cert-section {
+      padding: 52px var(--px);
+    }
+    .cert-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .cert-body {
+      padding: 16px;
+    }
+    .cert-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .cert-btn {
+      width: 100%;
+      padding: 0 10px;
+      font-size: 0.72rem;
+    }
+    .timeline-dot-col {
+      display: none !important;
+    }
   }
 `;
 
 export function Certificates() {
   const [ref, inView] = useInView({ threshold: 0.08, triggerOnce: true });
+  const [activeCert, setActiveCert] = useState(null);
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section id="certificates" ref={ref} style={{ padding: 'var(--py) var(--px)', background: 'var(--bg-primary)' }}>
+    <section id="certificates" ref={ref} className="cert-section">
       <style>{CERT_STYLES}</style>
       <div className="wrap">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          style={{ marginBottom: 40 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.55 }}
+          style={{ marginBottom: 36 }}
         >
           <p className="sec-label">Achievements</p>
-          <h2 className="sec-title">Certificates &amp; <span className="accent italic">Recognition</span></h2>
-          <p className="sec-sub">Validated skills through certifications, course work, and hackathon recognition.</p>
+          <h2 className="sec-title">
+            Certificates &amp; <span className="accent italic">Recognition</span>
+          </h2>
+          <p className="sec-sub">
+            Validated skills through certifications, course work, and hackathon recognition.
+          </p>
         </motion.div>
-        <div className="res-grid-certs" style={{ 
-          display: 'grid', 
-          justifyContent: 'start', 
-          gap: 24 
-        }}>
+
+        <div className="cert-grid">
           {CERTIFICATE_ITEMS.map((cert, i) => (
-            <CertCard key={cert.id} cert={cert} i={i} inView={inView} />
+            <CertCard
+              key={cert.id}
+              cert={cert}
+              i={i}
+              inView={inView}
+              onPreview={setActiveCert}
+              prefersReducedMotion={prefersReducedMotion}
+            />
           ))}
         </div>
       </div>
+
+      <CertLightbox
+        cert={activeCert}
+        onClose={() => setActiveCert(null)}
+        prefersReducedMotion={prefersReducedMotion}
+      />
     </section>
   );
 }
